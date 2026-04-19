@@ -1,0 +1,57 @@
+import type { Todo } from "./types";
+
+const KEYS = {
+  apiKey: "trollspace.apiKey",
+  baseUrl: "trollspace.baseUrl",
+  todosCache: "trollspace.todosCache",
+} as const;
+
+const DEFAULT_BASE_URL =
+  "https://onyrysthhdjfhwxuezap.supabase.co/functions/v1/public-api/api/v1";
+const TODOS_CACHE_TTL_MS = 60_000;
+
+export async function getApiKey(): Promise<string | null> {
+  const { [KEYS.apiKey]: key } = await chrome.storage.local.get(KEYS.apiKey);
+  return typeof key === "string" && key.length > 0 ? key : null;
+}
+
+export async function setApiKey(key: string): Promise<void> {
+  await chrome.storage.local.set({ [KEYS.apiKey]: key });
+}
+
+export async function clearApiKey(): Promise<void> {
+  await chrome.storage.local.remove(KEYS.apiKey);
+}
+
+export async function getBaseUrl(): Promise<string> {
+  const { [KEYS.baseUrl]: url } = await chrome.storage.local.get(KEYS.baseUrl);
+  return typeof url === "string" && url.length > 0 ? url : DEFAULT_BASE_URL;
+}
+
+export async function setBaseUrl(url: string): Promise<void> {
+  await chrome.storage.local.set({ [KEYS.baseUrl]: url });
+}
+
+interface TodosCache {
+  fetchedAt: number;
+  todos: Todo[];
+}
+
+export async function getCachedTodos(): Promise<Todo[] | null> {
+  const { [KEYS.todosCache]: cache } = await chrome.storage.session.get(
+    KEYS.todosCache,
+  );
+  if (!cache || typeof cache !== "object") return null;
+  const typed = cache as TodosCache;
+  if (Date.now() - typed.fetchedAt > TODOS_CACHE_TTL_MS) return null;
+  return typed.todos;
+}
+
+export async function setCachedTodos(todos: Todo[]): Promise<void> {
+  const cache: TodosCache = { fetchedAt: Date.now(), todos };
+  await chrome.storage.session.set({ [KEYS.todosCache]: cache });
+}
+
+export async function invalidateTodosCache(): Promise<void> {
+  await chrome.storage.session.remove(KEYS.todosCache);
+}
