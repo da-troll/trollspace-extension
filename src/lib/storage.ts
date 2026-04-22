@@ -4,7 +4,17 @@ const KEYS = {
   apiKey: "trollspace.apiKey",
   baseUrl: "trollspace.baseUrl",
   todosCache: "trollspace.todosCache",
+  lastSnippetType: "trollspace.lastSnippetType",
 } as const;
+
+export type SnippetSubType = "code" | "nugget" | "idea" | "todo" | "append";
+const VALID_SNIPPET_TYPES: SnippetSubType[] = [
+  "code",
+  "nugget",
+  "idea",
+  "todo",
+  "append",
+];
 
 const DEFAULT_BASE_URL =
   "https://onyrysthhdjfhwxuezap.supabase.co/functions/v1/public-api/api/v1";
@@ -54,4 +64,17 @@ export async function setCachedTodos(todos: Todo[]): Promise<void> {
 
 export async function invalidateTodosCache(): Promise<void> {
   await chrome.storage.session.remove(KEYS.todosCache);
+}
+
+export async function getLastSnippetType(): Promise<SnippetSubType> {
+  const { [KEYS.lastSnippetType]: t } = await chrome.storage.local.get(
+    KEYS.lastSnippetType,
+  );
+  return VALID_SNIPPET_TYPES.includes(t as SnippetSubType)
+    ? (t as SnippetSubType)
+    : "code";
+}
+
+export async function setLastSnippetType(t: SnippetSubType): Promise<void> {
+  await chrome.storage.local.set({ [KEYS.lastSnippetType]: t });
 }

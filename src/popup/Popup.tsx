@@ -6,28 +6,15 @@ import { Banner, Button } from "./components/ui";
 import { RepoImportForm } from "./forms/RepoImportForm";
 import { ToolImportForm } from "./forms/ToolImportForm";
 import { SnippetForm } from "./forms/SnippetForm";
-import { NuggetForm } from "./forms/NuggetForm";
-import { IdeaForm } from "./forms/IdeaForm";
-import { TodoForm } from "./forms/TodoForm";
-import { TodoAppendForm } from "./forms/TodoAppendForm";
+import { MdConverterForm } from "./forms/MdConverterForm";
 
-type TabId =
-  | "repo"
-  | "tool"
-  | "snippet"
-  | "nugget"
-  | "idea"
-  | "todo"
-  | "append";
+type TabId = "repo" | "tool" | "snippet" | "md";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "repo", label: "Repo" },
   { id: "tool", label: "Tool" },
   { id: "snippet", label: "Snippet" },
-  { id: "nugget", label: "Nugget" },
-  { id: "idea", label: "Idea" },
-  { id: "todo", label: "Todo" },
-  { id: "append", label: "Append" },
+  { id: "md", label: "MD Converter" },
 ];
 
 export function Popup() {
@@ -60,10 +47,11 @@ export function Popup() {
   }, [tab.isGithubRepo]);
   useCaptureShortcut(handleShortcut);
 
-  const onSuccess = (label: string) => () => {
+  const flashSuccess = (label: string) => {
     setSuccessMsg(`${label} saved to Trollspace`);
     setTimeout(() => setSuccessMsg(null), 2000);
   };
+  const onSuccess = (label: string) => () => flashSuccess(label);
 
   if (loading) {
     return <div className="p-4 text-fg-subtle">Loading…</div>;
@@ -135,12 +123,9 @@ export function Popup() {
         )}
         {active === "repo" && <RepoImportForm onSuccess={onSuccess("Repo")} />}
         {active === "tool" && <ToolImportForm onSuccess={onSuccess("Tool")} />}
-        {active === "snippet" && <SnippetForm onSuccess={onSuccess("Snippet")} />}
-        {active === "nugget" && <NuggetForm onSuccess={onSuccess("Nugget")} />}
-        {active === "idea" && <IdeaForm onSuccess={onSuccess("Idea")} />}
-        {active === "todo" && <TodoForm onSuccess={onSuccess("Todo")} />}
-        {active === "append" && (
-          <TodoAppendForm onSuccess={onSuccess("Item appended")} />
+        {active === "snippet" && <SnippetForm onSuccess={flashSuccess} />}
+        {active === "md" && (
+          <MdConverterForm onSuccess={() => flashSuccess("Nugget")} />
         )}
       </main>
     </div>

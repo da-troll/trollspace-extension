@@ -8,6 +8,8 @@ import type {
   ImportRepoInput,
   ImportToolInput,
   ListResult,
+  MarkdownConvertResponse,
+  MarkdownJobStatusResponse,
   Todo,
   UpdateTodoInput,
 } from "./types";
@@ -21,20 +23,25 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit & { body?: BodyInit | null },
+): Promise<T> {
   const apiKey = await getApiKey();
   if (!apiKey) {
     throw new ApiError("API key not configured. Open extension options.", 401);
   }
   const baseUrl = await getBaseUrl();
-  const res = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
+  const isFormData =
+    typeof FormData !== "undefined" && init?.body instanceof FormData;
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${apiKey}`,
+    ...((init?.headers as Record<string, string>) ?? {}),
+  };
+  if (!isFormData && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+  const res = await fetch(`${baseUrl}${path}`, { ...init, headers });
 
   const contentType = res.headers.get("content-type") ?? "";
   const isJson = contentType.includes("application/json");
@@ -126,6 +133,20 @@ export const api = {
     await api.updateTodo(id, { content: nextContent });
     return nextContent;
   },
+
+  convertMarkdown: (file: File): Promise<MarkdownConvertResponse> => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<MarkdownConvertResponse>("/markdown/convert", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  getMarkdownJob: (jobId: string): Promise<MarkdownJobStatusResponse> =>
+    request<MarkdownJobStatusResponse>(
+      `/markdown/convert/${encodeURIComponent(jobId)}`,
+    ),
 
   /** Probe: used by options page to validate a pasted key. */
   probe: async (): Promise<boolean> => {

@@ -100,6 +100,30 @@ export interface ListResult<T> {
   items: T[];
 }
 
+export interface MarkdownInlineResponse {
+  source: "inline";
+  filename: string;
+  markdown: string;
+}
+
+export interface MarkdownJobStartResponse {
+  source: "llamaparse";
+  filename: string;
+  jobId: string;
+  status: "pending";
+}
+
+export type MarkdownConvertResponse =
+  | MarkdownInlineResponse
+  | MarkdownJobStartResponse;
+
+export interface MarkdownJobStatusResponse {
+  jobId: string;
+  status: "pending" | "success" | "error";
+  markdown?: string;
+  error?: string;
+}
+
 // Message passing (service worker <-> popup)
 export interface ActiveTabContext {
   url: string;
