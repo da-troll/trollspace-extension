@@ -1,6 +1,6 @@
 {
   "name": "trollspace-extension",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Chrome extension for quick Trollspace capture — repos, tools, snippets, nuggets, ideas, todos — plus an MD Converter for files.",
   "private": true,
   "type": "module",

@@ -35,15 +35,22 @@ load unpacked.
 
 ## API
 
-The Trollspace API is a Supabase edge function. The base URL is:
+The Trollspace API is a Supabase edge function fronted by a Cloudflare Worker.
+The default base URL is:
 
 ```
-https://onyrysthhdjfhwxuezap.supabase.co/functions/v1/public-api/api/v1
+https://api.trollefsen.com/v1
 ```
+
+The Worker rewrites `/v1/*` → `/functions/v1/public-api/api/v1/*` on
+`onyrysthhdjfhwxuezap.supabase.co`. The raw Supabase URL still works and is
+kept in `host_permissions` as a fallback for users who customized the base URL
+manually before v0.2.1.
 
 **Do not change this to `trollefsen.com/api/v1`** — that path is not proxied
 and returns the static landing page (HTTP 200, `text/html`), which causes a
-confusing "Request failed: HTTP 200" error.
+confusing "Request failed: HTTP 200" error. The right host is the `api.`
+subdomain, not the apex.
 
 Auth: `Authorization: Bearer troll_usr_…` on every request.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.1 — 2026-04-22
+- Default API base URL is now `https://api.trollefsen.com/v1` (the Cloudflare Worker that fronts the Trollspace public API). The raw Supabase URL is no longer surfaced in the options page.
+- Existing installs auto-migrate on next API call — the old Supabase base URL is replaced with the new one.
+- `host_permissions` adds `api.trollefsen.com`; the previous Supabase host stays whitelisted as a fallback for users who customized it.
+
 ## v0.2.0 — 2026-04-22
 - Consolidate 7 capture tabs into 4: `Repo | Tool | Snippet | MD Converter`
 - Snippet tab gets a sub-type dropdown: Code snippet, Nugget, Idea, Todo, Append to todo (last choice persists)

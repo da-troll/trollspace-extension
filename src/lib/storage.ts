@@ -16,7 +16,8 @@ const VALID_SNIPPET_TYPES: SnippetSubType[] = [
   "append",
 ];
 
-const DEFAULT_BASE_URL =
+const DEFAULT_BASE_URL = "https://api.trollefsen.com/v1";
+const LEGACY_BASE_URL =
   "https://onyrysthhdjfhwxuezap.supabase.co/functions/v1/public-api/api/v1";
 const TODOS_CACHE_TTL_MS = 60_000;
 
@@ -35,7 +36,13 @@ export async function clearApiKey(): Promise<void> {
 
 export async function getBaseUrl(): Promise<string> {
   const { [KEYS.baseUrl]: url } = await chrome.storage.local.get(KEYS.baseUrl);
-  return typeof url === "string" && url.length > 0 ? url : DEFAULT_BASE_URL;
+  if (typeof url !== "string" || url.length === 0) return DEFAULT_BASE_URL;
+  // Migrate users still pointing at the raw Supabase URL.
+  if (url === LEGACY_BASE_URL) {
+    await chrome.storage.local.set({ [KEYS.baseUrl]: DEFAULT_BASE_URL });
+    return DEFAULT_BASE_URL;
+  }
+  return url;
 }
 
 export async function setBaseUrl(url: string): Promise<void> {
