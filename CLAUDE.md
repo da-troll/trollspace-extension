@@ -58,6 +58,8 @@ Key endpoints:
 | Create idea | `POST /ideas` `{ name, content }` |
 | Create todo | `POST /todos` `{ name, content?, description? }` where `content` is markdown with `- [ ]` lines |
 | Append todo item | `GET /todos/:id` → append `\n- [ ] text` to `content` → `PUT /todos/:id` |
+| Convert file to markdown | `POST /markdown/convert` `multipart/form-data { file }` → `{ source: "inline", markdown }` or `{ source: "llamaparse", jobId, status: "pending" }` |
+| Poll markdown job | `GET /markdown/convert/:jobId` → `{ status: "pending" \| "success" \| "error", markdown?, error? }` |
 
 `updateTodo` **overwrites** `content` entirely — always read-modify-write. Never call it
 blind.
@@ -132,6 +134,23 @@ npm run dev
 - **Popup sizing** — Chrome clips popups at `800×600`. The popup is constrained to
   `w-[380px] max-h-[600px]`. Don't let forms overflow vertically without a scroll
   container.
+
+## Tab structure (v0.2.0+)
+
+The popup has **four** tabs: `Repo | Tool | Snippet | MD Converter`.
+
+- **Snippet** is a router: an internal dropdown picks the sub-type (Code snippet,
+  Nugget, Idea, Todo, Append to todo). Each sub-type renders its own form.
+  Last choice persists in `chrome.storage.local` under `trollspace.lastSnippetType`.
+- **MD Converter** uploads a file via `multipart/form-data` to the public-api
+  `/markdown/convert` endpoint. Trivial formats return the markdown inline;
+  LlamaParse formats return a `jobId` that the form polls every 1500ms (max 120
+  attempts ≈ 3 minutes). Result is downloaded as a `.md` file and optionally
+  saved as a nugget.
+
+The `request` helper in `src/lib/api.ts` skips the `Content-Type: application/json`
+header when `init.body instanceof FormData`, so the browser sets the multipart
+boundary correctly.
 
 ## Adding a new capture type
 

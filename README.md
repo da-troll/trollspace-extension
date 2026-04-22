@@ -6,15 +6,16 @@ A Chrome extension for capturing the current page into [Trollspace](https://app.
 
 ## Features
 
+Four tabs: `Repo | Tool | Snippet | MD Converter`.
+
 | Action | What it does |
 |---|---|
-| **Import repo** | Auto-detected on `github.com/*/*` — one click to pull repo metadata into Trollspace |
-| **Import tool** | Pre-fills URL + page title; server scrapes meta description automatically |
-| **Snippet** | Save code with language tagging; selected text auto-fills the code body |
-| **Nugget** | Markdown knowledge note; selected text auto-fills content |
-| **Idea** | Quick idea capture; selected text auto-fills content |
-| **Todo** | New todo with optional initial checklist items (one per line) |
-| **Append** | Add a `- [ ]` checklist item to any existing todo via searchable combobox |
+| **Repo** | Auto-detected on `github.com/*/*` — one click to pull repo metadata into Trollspace |
+| **Tool** | Pre-fills URL + page title; server scrapes meta description automatically |
+| **Snippet** | Sub-type dropdown — Code snippet, Nugget, Idea, Todo, or Append to todo. Last choice persists |
+| **MD Converter** | Drag-drop or pick a file → server-side conversion to markdown. Trivial formats (CSV, JSON, HTML, RTF, XML, TSV, TXT) convert inline; PDF, Office docs, images, and audio go through LlamaParse |
+
+Selected text on the page auto-fills the relevant content field (snippet code, nugget content, idea content).
 
 **Keyboard shortcut — `Ctrl/Cmd+Shift+L`:**
 - Popup closed → opens popup, focuses the action bar
@@ -72,12 +73,21 @@ Highlight text on the page, then open the popup. The selection is auto-filled in
 
 ### Append to an existing todo
 
-1. Open the popup → **Append** tab
+1. Open the popup → **Snippet** tab → select **Append to todo** from the dropdown
 2. Search your todos by name (fetches latest 50, cached for 60s)
 3. Click a todo to select it
 4. Type the new checklist item and hit **Append item**
 
 The item is appended as `- [ ] <text>` at the end of the todo's markdown content.
+
+### Convert a file to markdown
+
+1. Open the popup → **MD Converter** tab
+2. Drag a file onto the drop zone (or click to pick)
+3. Hit **Convert to markdown** — trivial formats return immediately; complex ones poll until LlamaParse is done
+4. Optionally tick **Also save to Trollspace as nugget** (name defaults to filename), then **Download** / **Save & download**
+
+LlamaParse formats require a LlamaParse API key configured in Trollspace → Settings → Integrations.
 
 ### The dual-action shortcut
 
@@ -132,7 +142,7 @@ src/
     Options.tsx                 API key input with live validation probe
   popup/
     index.html / main.tsx       Entry point for the popup
-    Popup.tsx                   7-tab shell + shortcut wiring
+    Popup.tsx                   4-tab shell + shortcut wiring
     components/ui.tsx           Button, Input, Textarea, Select, Field, Banner
     hooks/
       useActiveTab.ts           Fetches tab context from service worker on mount
@@ -141,11 +151,13 @@ src/
     forms/
       RepoImportForm.tsx        POST /repos/import
       ToolImportForm.tsx        POST /tools/import
-      SnippetForm.tsx           POST /snippets
+      SnippetForm.tsx           Sub-type dropdown router
+      CodeSnippetForm.tsx       POST /snippets
       NuggetForm.tsx            POST /nuggets
       IdeaForm.tsx              POST /ideas
       TodoForm.tsx              POST /todos
       TodoAppendForm.tsx        GET /todos → append → PUT /todos/:id
+      MdConverterForm.tsx       POST /markdown/convert → poll /markdown/convert/:jobId
 ```
 
 ## API
@@ -162,6 +174,8 @@ All requests go to the Trollspace Supabase edge function. Authentication is via 
 | Create todo | `POST /todos` |
 | List todos | `GET /todos?limit=50` |
 | Append to todo | `GET /todos/:id` → mutate content → `PUT /todos/:id` |
+| Convert file to markdown | `POST /markdown/convert` (multipart) |
+| Poll markdown job | `GET /markdown/convert/:jobId` |
 | Validate API key | `GET /snippets?limit=1` |
 
 The append operation is a client-side read-modify-write — there is no server-side append endpoint. The `updateTodo` call overwrites the full `content` field, so the extension fetches the current content first and appends the new `- [ ] item` line.
