@@ -259,7 +259,7 @@ export function MdConverterForm({
           {phase.kind === "uploading"
             ? "Uploading…"
             : phase.kind === "polling"
-              ? `Converting… (${phase.attempt}/${MAX_POLL_ATTEMPTS})`
+              ? `Converting… ${Math.round((phase.attempt * POLL_INTERVAL_MS) / 1000)}s`
               : "Convert to markdown"}
         </Button>
       </div>

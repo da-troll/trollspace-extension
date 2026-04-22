@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.2 — 2026-04-22
+- MD Converter button no longer shows `(N/120)` while polling — that was the runaway-timeout cap, not a file count, and it looked alarming. Now reads `Converting… 5s`, `Converting… 10s`, etc.
+
 ## v0.2.1 — 2026-04-22
 - Default API base URL is now `https://api.trollefsen.com/v1` (the Cloudflare Worker that fronts the Trollspace public API). The raw Supabase URL is no longer surfaced in the options page.
 - Existing installs auto-migrate on next API call — the old Supabase base URL is replaced with the new one.
