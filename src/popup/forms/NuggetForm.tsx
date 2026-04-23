@@ -19,7 +19,7 @@ export function NuggetForm({ onSuccess }: { onSuccess: () => void }) {
     mutationFn: () =>
       api.createNugget({
         name,
-        description: description || undefined,
+        description: description,
         content,
       }),
     onSuccess,

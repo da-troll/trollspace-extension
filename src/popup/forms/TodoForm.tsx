@@ -25,7 +25,7 @@ export function TodoForm({ onSuccess }: { onSuccess: () => void }) {
         .join("\n");
       return api.createTodo({
         name,
-        description: description || undefined,
+        description: description,
         content: content || undefined,
       });
     },

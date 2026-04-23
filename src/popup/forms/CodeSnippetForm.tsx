@@ -48,7 +48,7 @@ export function CodeSnippetForm({ onSuccess }: { onSuccess: () => void }) {
         .filter(Boolean);
       return api.createSnippet({
         name,
-        description: description || undefined,
+        description: description,
         code,
         language,
         tags: tags.length ? tags : undefined,

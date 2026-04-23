@@ -22,7 +22,7 @@ export function ToolImportForm({ onSuccess }: { onSuccess: () => void }) {
       api.importTool({
         url,
         name: name || undefined,
-        description: description || undefined,
+        description: description,
         category: category || undefined,
       }),
     onSuccess,

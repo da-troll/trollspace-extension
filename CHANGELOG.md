@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.3 — 2026-04-23
+- Fix "null value in column description" error when saving a snippet, nugget, todo, or tool with no description — empty string is now sent instead of omitting the field.
+
 ## v0.2.2 — 2026-04-22
 - MD Converter button no longer shows `(N/120)` while polling — that was the runaway-timeout cap, not a file count, and it looked alarming. Now reads `Converting… 5s`, `Converting… 10s`, etc.
 
