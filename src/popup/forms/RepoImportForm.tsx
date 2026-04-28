@@ -14,8 +14,20 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
     if (tab.isGithubRepo && tab.githubRepoUrl) setUrl(tab.githubRepoUrl);
   }, [tab.isGithubRepo, tab.githubRepoUrl]);
 
+  const getDefaultRepoName = (githubUrl: string): string | undefined => {
+    const match = githubUrl
+      .trim()
+      .match(/^https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/|$)/i);
+    if (!match) return undefined;
+    return `${match[1]}/${match[2]}`;
+  };
+
+  const resolvedName =
+    name.trim() || getDefaultRepoName(url) || undefined;
+
   const mutation = useMutation({
-    mutationFn: () => api.importRepo({ url, name: name || undefined, is_public: isPublic }),
+    mutationFn: () =>
+      api.importRepo({ url, name: resolvedName, is_public: isPublic }),
     onSuccess,
   });
 
@@ -41,7 +53,7 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Defaults to repo name"
+          placeholder="Defaults to owner/repo"
         />
       </Field>
       <label className="flex items-center gap-2 mb-3 text-xs text-fg-muted">
