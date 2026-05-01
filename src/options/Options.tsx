@@ -61,7 +61,7 @@ export function Options() {
   return (
     <div className="min-h-screen bg-bg p-6">
       <div className="max-w-lg mx-auto">
-        <h1 className="text-lg font-semibold text-fg mb-4">
+        <h1 className="text-lg font-semibold text-brand mb-4">
           Trollspace extension settings
         </h1>
 
