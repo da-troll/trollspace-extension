@@ -90,7 +90,9 @@ export function Options() {
 
           {status.kind === "success" && (
             <div className="mb-3">
-              <Banner variant="success">API key validated and saved.</Banner>
+              <Banner variant="success">
+                API key validated and saved. You can now close this tab.
+              </Banner>
             </div>
           )}
           {status.kind === "error" && (
@@ -107,7 +109,7 @@ export function Options() {
                 (!apiKeyInput.trim() && !hasExistingKey)
               }
             >
-              {status.kind === "saving" ? "Validating…" : "Save & validate"}
+              {status.kind === "saving" ? "Validating…" : "Validate"}
             </Button>
             {hasExistingKey && (
               <Button variant="secondary" onClick={revoke}>
