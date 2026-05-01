@@ -12,9 +12,9 @@ export default {
           border: "#2E3440",
         },
         brand: {
-          DEFAULT: "#8b5cf6",
-          hover: "#7c3aed",
-          muted: "#a78bfa33",
+          DEFAULT: "#ffab00",
+          hover: "#f59e0b",
+          muted: "#ffab0033",
         },
         fg: {
           DEFAULT: "#e5e7eb",
