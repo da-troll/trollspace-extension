@@ -9,11 +9,49 @@
 ░░░╚═╝░░░╚═╝░░╚═╝░╚═════╝░╚══════╝╚══════╝╚═╝░░░
 </pre>
 
-**C A P T U R E &nbsp; A N Y T H I N G**
+**C A P T U R E &nbsp; A N Y T H I N G , &nbsp; S A V E &nbsp; E V E R Y T H I N G**
 
 </div>
 
 A Manifest V3 Chrome extension for capturing the current page into [Trollspace](https://app.trollefsen.com) without leaving your browser. Import repos and tools, save snippets, nuggets, ideas, and todos, or append checklist items to existing todos — all with a single shortcut. Companion to [DOM Daddy](https://github.com/da-troll/DOM-Daddy): DOM Daddy extracts data *out* of pages; Trolly captures data *into* your knowledge base.
+
+## Project structure
+
+```
+manifest.json                               # MV3 manifest — popup, service worker, commands
+public/
+└── icons/                                  # Extension icons (16/32/48/128px)
+src/
+├── background/
+│   └── service-worker.ts                   # Bridges active tab context (URL, title, selection) to popup
+├── lib/
+│   ├── api.ts                              # Fetch wrapper with bearer auth + typed endpoint methods
+│   ├── storage.ts                          # chrome.storage helpers — API key, base URL, todos cache
+│   ├── types.ts                            # API and message-passing types
+│   └── context.ts                          # Parses tab URL into { isGithubRepo, githubRepoUrl, … }
+├── options/
+│   ├── index.html / main.tsx               # Entry point for the options page
+│   └── Options.tsx                         # API key input with live validation probe
+└── popup/
+    ├── index.html / main.tsx               # Entry point for the popup
+    ├── Popup.tsx                           # 4-tab shell + shortcut wiring
+    ├── components/
+    │   └── ui.tsx                          # Button, Input, Textarea, Select, Field, Banner
+    ├── hooks/
+    │   ├── useActiveTab.ts                 # Fetches tab context from service worker on mount
+    │   ├── useApiKey.ts                    # Reads API key from chrome.storage, reacts to changes
+    │   └── useShortcut.ts                  # Registers in-popup Ctrl/Cmd+Shift+L handler
+    └── forms/
+        ├── RepoImportForm.tsx              # POST /repos/import
+        ├── ToolImportForm.tsx              # POST /tools/import
+        ├── SnippetForm.tsx                 # Sub-type dropdown router
+        ├── CodeSnippetForm.tsx             # POST /snippets
+        ├── NuggetForm.tsx                  # POST /nuggets
+        ├── IdeaForm.tsx                    # POST /ideas
+        ├── TodoForm.tsx                    # POST /todos
+        ├── TodoAppendForm.tsx              # GET /todos → append → PUT /todos/:id
+        └── MdConverterForm.tsx             # POST /markdown/convert → poll /markdown/convert/:jobId
+```
 
 ## Features
 
@@ -133,42 +171,6 @@ npm run build
 
 ```bash
 npm run lint     # tsc --noEmit
-```
-
-## Project structure
-
-```
-manifest.json                   MV3 manifest — popup, service worker, commands
-public/icons/                   Extension icons (16/32/48/128px)
-src/
-  background/
-    service-worker.ts           Bridges active tab context (URL, title, selection) to popup
-  lib/
-    api.ts                      Fetch wrapper with bearer auth + typed endpoint methods
-    storage.ts                  chrome.storage helpers — API key, base URL, todos cache
-    types.ts                    API and message-passing types
-    context.ts                  Parses tab URL into { isGithubRepo, githubRepoUrl, … }
-  options/
-    index.html / main.tsx       Entry point for the options page
-    Options.tsx                 API key input with live validation probe
-  popup/
-    index.html / main.tsx       Entry point for the popup
-    Popup.tsx                   4-tab shell + shortcut wiring
-    components/ui.tsx           Button, Input, Textarea, Select, Field, Banner
-    hooks/
-      useActiveTab.ts           Fetches tab context from service worker on mount
-      useApiKey.ts              Reads API key from chrome.storage, reacts to changes
-      useShortcut.ts            Registers in-popup Ctrl/Cmd+Shift+L handler
-    forms/
-      RepoImportForm.tsx        POST /repos/import
-      ToolImportForm.tsx        POST /tools/import
-      SnippetForm.tsx           Sub-type dropdown router
-      CodeSnippetForm.tsx       POST /snippets
-      NuggetForm.tsx            POST /nuggets
-      IdeaForm.tsx              POST /ideas
-      TodoForm.tsx              POST /todos
-      TodoAppendForm.tsx        GET /todos → append → PUT /todos/:id
-      MdConverterForm.tsx       POST /markdown/convert → poll /markdown/convert/:jobId
 ```
 
 ## API
