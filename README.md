@@ -13,7 +13,7 @@
 
 </div>
 
-A Manifest V3 Chrome extension for capturing the current page into [Trollspace](https://app.trollefsen.com) without leaving your browser. Import repos and tools, save snippets, nuggets, ideas, and todos, or append checklist items to existing todos — all with a single shortcut. Companion to [DOM Daddy](https://github.com/da-troll/DOM-Daddy): DOM Daddy extracts data *out* of pages; Trolly captures data *into* your knowledge base.
+A Manifest V3 Chrome extension for capturing the current page into [Trollspace](https://app.trollefsen.com) without leaving your browser. Import repos and tools, save snippets, nuggets, ideas, and todos, append checklist items to existing todos, or convert files to markdown — all with a single shortcut. Companion to [DOM Daddy](https://github.com/da-troll/DOM-Daddy): DOM Daddy extracts data *out* of pages; Trolly captures data *into* your knowledge base.
 
 ## Project structure
 
@@ -175,7 +175,7 @@ npm run lint     # tsc --noEmit
 
 ## API
 
-All requests go to the Trollspace Supabase edge function. Authentication is via `Authorization: Bearer <key>` on every request.
+All requests go to the Trollspace public API at `https://api.trollefsen.com/v1` — a Cloudflare Worker that fronts the underlying Supabase edge function. The raw Supabase host is kept whitelisted as a legacy fallback for users who customized the base URL before v0.2.1. Authentication is via `Authorization: Bearer <key>` on every request.
 
 | Action | Endpoint |
 |---|---|
@@ -200,8 +200,9 @@ The append operation is a client-side read-modify-write — there is no server-s
 | `storage` | Stores API key, base URL, and short-lived todos cache |
 | `activeTab` | Reads the current tab's URL and title on popup open |
 | `scripting` | Reads the selected text from the current tab |
-| `host_permissions: *.supabase.co` | API calls to the Trollspace edge function |
-| `host_permissions: trollefsen.com` | Tool import URL scraping passes through the API, which fetches from arbitrary URLs |
+| `host_permissions: api.trollefsen.com` | Default API endpoint — the Cloudflare Worker fronting Trollspace |
+| `host_permissions: onyrysthhdjfhwxuezap.supabase.co` | Legacy fallback for installs that customized the base URL before v0.2.1 |
+| `host_permissions: trollefsen.com` | Surfaces under the Trollefsen domain the API may need to reach |
 
 ## License
 
