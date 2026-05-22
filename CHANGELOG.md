@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.0 — 2026-05-22
+- Repository made public; license switched from MIT to Apache-2.0 for consistency with the rest of the Trollefsen Labs extension family (DOM Daddy, troll-mcp).
+- `manifest.json` gains `homepage_url` pointing at the GitHub repo so Chrome surfaces it on the extension management page.
+- README rewritten in DOM-Daddy style — centered ANSI Shadow "TROLLY" title block, bold "C A P T U R E A N Y T H I N G" tagline, companion-product link to DOM Daddy.
+- Internal: agent operating manual (`CLAUDE.md`) is no longer tracked.
+
 ## v0.2.3 — 2026-04-23
 - Fix "null value in column description" error when saving a snippet, nugget, todo, or tool with no description — empty string is now sent instead of omitting the field.
 
