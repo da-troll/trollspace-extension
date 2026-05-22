@@ -1,8 +1,19 @@
-# Trollspace Extension
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<pre>
+████████╗██████╗░░██████╗░██╗░░░░░██╗░░██╗░░░██╗
+╚══██╔══╝██╔══██╗██╔═══██╗██║░░░░░██║░░╚██╗░██╔╝
+░░░██║░░░██████╔╝██║░░░██║██║░░░░░██║░░░╚████╔╝░
+░░░██║░░░██╔══██╗██║░░░██║██║░░░░░██║░░░░╚██╔╝░░
+░░░██║░░░██║░░██║╚██████╔╝███████╗███████╗██║░░░
+░░░╚═╝░░░╚═╝░░╚═╝░╚═════╝░╚══════╝╚══════╝╚═╝░░░
+</pre>
 
-A Chrome extension for capturing the current page into [Trollspace](https://app.trollefsen.com) without leaving your browser. Import repos and tools, save snippets, nuggets, ideas, and todos, or append checklist items to existing todos — all with a single shortcut.
+**C A P T U R E &nbsp; A N Y T H I N G**
+
+</div>
+
+A Manifest V3 Chrome extension for capturing the current page into [Trollspace](https://app.trollefsen.com) without leaving your browser. Import repos and tools, save snippets, nuggets, ideas, and todos, or append checklist items to existing todos — all with a single shortcut. Companion to [DOM Daddy](https://github.com/da-troll/DOM-Daddy): DOM Daddy extracts data *out* of pages; Trolly captures data *into* your knowledge base.
 
 ## Features
 
@@ -192,4 +203,4 @@ The append operation is a client-side read-modify-write — there is no server-s
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Apache License 2.0 — see [`LICENSE`](LICENSE).

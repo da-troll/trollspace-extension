@@ -28,3 +28,6 @@ npm-debug.log*
 
 # Temp
 *.zip
+
+# Agent operating manual (local-only, not for public eyes)
+CLAUDE.md
