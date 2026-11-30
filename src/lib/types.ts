@@ -78,6 +78,7 @@ export interface ImportRepoInput {
   url: string;
   name?: string;
   is_public?: boolean;
+  force?: boolean;
 }
 
 export interface ImportToolInput {
@@ -86,6 +87,27 @@ export interface ImportToolInput {
   description?: string;
   category?: string;
   rating?: number;
+  force?: boolean;
+}
+
+export interface RepoCheckResponse {
+  exists: boolean;
+  repo?: {
+    id: string;
+    title: string;
+    repo_url: string;
+    created_at: string;
+  };
+}
+
+export interface ToolCheckResponse {
+  exists: boolean;
+  tool?: {
+    id: string;
+    name: string;
+    url: string;
+    created_at: string;
+  };
 }
 
 export interface ApiEnvelope<T> {
@@ -133,4 +155,10 @@ export interface ActiveTabContext {
   githubRepoUrl: string | null;
 }
 
-export type ExtensionMessage = { type: "GET_ACTIVE_TAB_CONTEXT" };
+export type CapturePageHtmlResponse =
+  | { ok: true; html: string; title: string; url: string }
+  | { ok: false; error: string };
+
+export type ExtensionMessage =
+  | { type: "GET_ACTIVE_TAB_CONTEXT" }
+  | { type: "CAPTURE_ACTIVE_TAB_HTML" };

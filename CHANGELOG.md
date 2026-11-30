@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0 — 2026-11-29
+- Repo & Tool import tabs: live duplicate check against Trollspace (`/repos/check` and `/tools/check`) with a warning banner and "Import anyway" override.
+- Primary brand buttons now use dark text (`#0f1115`) on amber (`#ffab00`) for WCAG AAA contrast, and MD Converter download button reads `"Download file"`.
+
+## v0.4.0 — 2026-11-29
+- MD Converter tab: added 1-click **Convert current page** to capture the active tab's HTML and send it through `/markdown/convert` for structured Markdown output (download or save as a Trollspace nugget).
+- MD Converter tab: moved and shortened the supported formats hint inside the dashed drag-and-drop zone.
+
 ## v0.3.0 — 2026-05-22
 - Repository made public; license switched from MIT to Apache-2.0 for consistency with the rest of the Trollefsen Labs extension family (DOM Daddy, troll-mcp).
 - `manifest.json` gains `homepage_url` pointing at the GitHub repo so Chrome surfaces it on the extension management page.

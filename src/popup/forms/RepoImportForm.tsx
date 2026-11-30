@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
 import { useActiveTab } from "../hooks/useActiveTab";
 import { Banner, Button, Field, Input } from "../components/ui";
@@ -14,6 +14,18 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
     if (tab.isGithubRepo && tab.githubRepoUrl) setUrl(tab.githubRepoUrl);
   }, [tab.isGithubRepo, tab.githubRepoUrl]);
 
+  const validGithub = /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(url);
+
+  const dupeCheck = useQuery({
+    queryKey: ["repo-check", url.trim()],
+    queryFn: () => api.checkRepo(url.trim()),
+    enabled: validGithub,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  const duplicate = dupeCheck.data?.exists ? dupeCheck.data.repo : null;
+
   const getDefaultRepoName = (githubUrl: string): string | undefined => {
     const match = githubUrl
       .trim()
@@ -27,11 +39,14 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
 
   const mutation = useMutation({
     mutationFn: () =>
-      api.importRepo({ url, name: resolvedName, is_public: isPublic }),
+      api.importRepo({
+        url,
+        name: resolvedName,
+        is_public: isPublic,
+        force: Boolean(duplicate),
+      }),
     onSuccess,
   });
-
-  const validGithub = /^https:\/\/github\.com\/[^/]+\/[^/]+/.test(url);
 
   return (
     <form
@@ -65,6 +80,13 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
         />
         Public repository
       </label>
+      {duplicate && (
+        <div className="mb-2">
+          <Banner variant="warning">
+            Already in Trollspace as &ldquo;{duplicate.title}&rdquo;
+          </Banner>
+        </div>
+      )}
       {mutation.error && (
         <div className="mb-2">
           <Banner variant="error">
@@ -74,8 +96,17 @@ export function RepoImportForm({ onSuccess }: { onSuccess: () => void }) {
           </Banner>
         </div>
       )}
-      <Button type="submit" block disabled={!validGithub || mutation.isPending}>
-        {mutation.isPending ? "Importing…" : "Import repo"}
+      <Button
+        type="submit"
+        block
+        variant={duplicate ? "secondary" : "primary"}
+        disabled={!validGithub || mutation.isPending}
+      >
+        {mutation.isPending
+          ? "Importing…"
+          : duplicate
+            ? "Import anyway"
+            : "Import repo"}
       </Button>
     </form>
   );

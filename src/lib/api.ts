@@ -10,7 +10,9 @@ import type {
   ListResult,
   MarkdownConvertResponse,
   MarkdownJobStatusResponse,
+  RepoCheckResponse,
   Todo,
+  ToolCheckResponse,
   UpdateTodoInput,
 } from "./types";
 
@@ -73,11 +75,17 @@ async function request<T>(
 }
 
 export const api = {
+  checkRepo: (url: string) =>
+    request<RepoCheckResponse>(`/repos/check?url=${encodeURIComponent(url)}`),
+
   importRepo: (input: ImportRepoInput) =>
     request<unknown>("/repos/import", {
       method: "POST",
       body: JSON.stringify(input),
     }),
+
+  checkTool: (url: string) =>
+    request<ToolCheckResponse>(`/tools/check?url=${encodeURIComponent(url)}`),
 
   importTool: (input: ImportToolInput) =>
     request<unknown>("/tools/import", {

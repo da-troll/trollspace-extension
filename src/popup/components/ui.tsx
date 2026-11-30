@@ -23,7 +23,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const base =
     "inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60";
   const styles = {
-    primary: "bg-brand hover:bg-brand-hover text-white",
+    primary: "bg-brand hover:bg-brand-hover text-bg",
     secondary:
       "bg-bg-card hover:bg-bg-border text-fg border border-bg-border",
     ghost:
@@ -127,13 +127,14 @@ export function Banner({
   variant,
   children,
 }: {
-  variant: "error" | "success" | "info";
+  variant: "error" | "success" | "info" | "warning";
   children: ReactNode;
 }) {
   const styles = {
     error: "bg-red-900/30 border-red-800 text-red-200",
     success: "bg-green-900/30 border-green-800 text-green-200",
     info: "bg-blue-900/30 border-blue-800 text-blue-200",
+    warning: "bg-amber-900/30 border-amber-700 text-amber-200",
   } as const;
   return (
     <div className={cn("px-2.5 py-1.5 rounded-md border text-xs", styles[variant])}>

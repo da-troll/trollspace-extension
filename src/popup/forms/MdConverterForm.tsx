@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../lib/api";
+import type { CapturePageHtmlResponse, ExtensionMessage } from "../../lib/types";
 import { Banner, Button, Field, Input } from "../components/ui";
+import { useActiveTab } from "../hooks/useActiveTab";
 
 type Phase =
   | { kind: "idle" }
+  | { kind: "capturing" }
   | { kind: "uploading"; filename: string }
   | { kind: "polling"; filename: string; jobId: string; attempt: number }
   | { kind: "ready"; filename: string; markdown: string }
@@ -17,11 +20,30 @@ function stripExt(name: string): string {
   return dot > 0 ? name.slice(0, dot) : name;
 }
 
+function pageFilename(title: string, url: string): string {
+  let base = title.trim();
+  if (!base) {
+    try {
+      base = new URL(url).hostname;
+    } catch {
+      base = "page";
+    }
+  }
+  const safe = base
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
+  return `${safe || "page"}.html`;
+}
+
 export function MdConverterForm({
   onSuccess,
 }: {
   onSuccess: () => void;
 }) {
+  const tab = useActiveTab();
   const [file, setFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -30,6 +52,8 @@ export function MdConverterForm({
   const [savingNugget, setSavingNugget] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const cancelledRef = useRef(false);
+
+  const canCapturePage = /^(https?|file):\/\//i.test(tab.url);
 
   useEffect(() => {
     return () => {
@@ -89,12 +113,11 @@ export function MdConverterForm({
     });
   };
 
-  const convert = async () => {
-    if (!file) return;
+  const convertFile = async (targetFile: File) => {
     cancelledRef.current = false;
-    setPhase({ kind: "uploading", filename: file.name });
+    setPhase({ kind: "uploading", filename: targetFile.name });
     try {
-      const res = await api.convertMarkdown(file);
+      const res = await api.convertMarkdown(targetFile);
       if (res.source === "inline") {
         setPhase({
           kind: "ready",
@@ -108,6 +131,40 @@ export function MdConverterForm({
       setPhase({
         kind: "error",
         message: err instanceof ApiError ? err.message : "Conversion failed",
+      });
+    }
+  };
+
+  const convert = async () => {
+    if (!file) return;
+    await convertFile(file);
+  };
+
+  const convertCurrentPage = async () => {
+    cancelledRef.current = false;
+    setPhase({ kind: "capturing" });
+    try {
+      const message: ExtensionMessage = { type: "CAPTURE_ACTIVE_TAB_HTML" };
+      const res = (await chrome.runtime.sendMessage(message)) as
+        | CapturePageHtmlResponse
+        | undefined;
+      if (cancelledRef.current) return;
+      if (!res || !res.ok) {
+        setPhase({
+          kind: "error",
+          message: res?.error ?? "Failed to capture current page",
+        });
+        return;
+      }
+      const filename = pageFilename(res.title, res.url);
+      setNuggetName(res.title.trim() || stripExt(filename));
+      const htmlFile = new File([res.html], filename, { type: "text/html" });
+      await convertFile(htmlFile);
+    } catch (err) {
+      setPhase({
+        kind: "error",
+        message:
+          err instanceof Error ? err.message : "Failed to capture current page",
       });
     }
   };
@@ -153,7 +210,19 @@ export function MdConverterForm({
     onPick(f);
   };
 
-  const busy = phase.kind === "uploading" || phase.kind === "polling";
+  const busy =
+    phase.kind === "capturing" ||
+    phase.kind === "uploading" ||
+    phase.kind === "polling";
+
+  const statusLabel =
+    phase.kind === "capturing"
+      ? "Capturing page…"
+      : phase.kind === "uploading"
+        ? "Uploading…"
+        : phase.kind === "polling"
+          ? `Converting… ${Math.round((phase.attempt * POLL_INTERVAL_MS) / 1000)}s`
+          : null;
 
   if (phase.kind === "ready") {
     return (
@@ -189,11 +258,11 @@ export function MdConverterForm({
             ? "Saving…"
             : saveAsNugget
               ? "Save & download"
-              : `Download ${stripExt(phase.filename)}.md`}
+              : "Download file"}
         </Button>
         <div className="mt-2">
           <Button type="button" block variant="secondary" onClick={reset}>
-            Convert another file
+            Convert another
           </Button>
         </div>
       </div>
@@ -203,7 +272,7 @@ export function MdConverterForm({
   return (
     <div>
       <div
-        onClick={() => inputRef.current?.click()}
+        onClick={() => !busy && inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -228,6 +297,9 @@ export function MdConverterForm({
           <div>
             <div className="text-base mb-1">↑</div>
             <div>Drop file here or click to select</div>
+            <div className="text-[11px] text-fg-subtle mt-1">
+              PDF, Office, HTML, CSV, JSON, images, audio &amp; more
+            </div>
           </div>
         )}
       </div>
@@ -237,11 +309,6 @@ export function MdConverterForm({
         className="hidden"
         onChange={(e) => onPick(e.target.files?.[0] ?? null)}
       />
-      <p className="mt-2 text-[11px] text-fg-subtle">
-        PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, images, audio, and more.
-        LlamaParse formats require LlamaParse integration in Trollspace
-        settings.
-      </p>
 
       {phase.kind === "error" && (
         <div className="mt-3">
@@ -250,18 +317,30 @@ export function MdConverterForm({
       )}
 
       <div className="mt-3">
-        <Button
-          type="button"
-          block
-          onClick={convert}
-          disabled={!file || busy}
-        >
-          {phase.kind === "uploading"
-            ? "Uploading…"
-            : phase.kind === "polling"
-              ? `Converting… ${Math.round((phase.attempt * POLL_INTERVAL_MS) / 1000)}s`
-              : "Convert to markdown"}
-        </Button>
+        {file ? (
+          <Button
+            type="button"
+            block
+            onClick={convert}
+            disabled={busy}
+          >
+            {statusLabel ?? "Convert to markdown"}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            block
+            onClick={convertCurrentPage}
+            disabled={!canCapturePage || busy}
+            title={
+              canCapturePage
+                ? `Convert ${tab.title || tab.url} to markdown`
+                : "Current page cannot be captured"
+            }
+          >
+            {statusLabel ?? "Convert current page"}
+          </Button>
+        )}
       </div>
       {file && !busy && phase.kind !== "error" && (
         <div className="mt-2">

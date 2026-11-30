@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "../../lib/api";
 import { useActiveTab } from "../hooks/useActiveTab";
 import { Banner, Button, Field, Input, Textarea } from "../components/ui";
@@ -17,6 +17,18 @@ export function ToolImportForm({ onSuccess }: { onSuccess: () => void }) {
     if (tab.selection) setDescription(tab.selection);
   }, [tab.url, tab.title, tab.selection]);
 
+  const validUrl = /^https?:\/\/.+\..+/.test(url.trim());
+
+  const dupeCheck = useQuery({
+    queryKey: ["tool-check", url.trim()],
+    queryFn: () => api.checkTool(url.trim()),
+    enabled: validUrl,
+    retry: false,
+    staleTime: 30_000,
+  });
+
+  const duplicate = dupeCheck.data?.exists ? dupeCheck.data.tool : null;
+
   const mutation = useMutation({
     mutationFn: () =>
       api.importTool({
@@ -24,6 +36,7 @@ export function ToolImportForm({ onSuccess }: { onSuccess: () => void }) {
         name: name || undefined,
         description: description,
         category: category || undefined,
+        force: Boolean(duplicate),
       }),
     onSuccess,
   });
@@ -65,6 +78,13 @@ export function ToolImportForm({ onSuccess }: { onSuccess: () => void }) {
           placeholder="Development, Design, …"
         />
       </Field>
+      {duplicate && (
+        <div className="mb-2">
+          <Banner variant="warning">
+            Already in Trollspace as &ldquo;{duplicate.name}&rdquo;
+          </Banner>
+        </div>
+      )}
       {mutation.error && (
         <div className="mb-2">
           <Banner variant="error">
@@ -74,8 +94,17 @@ export function ToolImportForm({ onSuccess }: { onSuccess: () => void }) {
           </Banner>
         </div>
       )}
-      <Button type="submit" block disabled={!url || mutation.isPending}>
-        {mutation.isPending ? "Importing…" : "Import tool"}
+      <Button
+        type="submit"
+        block
+        variant={duplicate ? "secondary" : "primary"}
+        disabled={!url || mutation.isPending}
+      >
+        {mutation.isPending
+          ? "Importing…"
+          : duplicate
+            ? "Import anyway"
+            : "Import tool"}
       </Button>
     </form>
   );
